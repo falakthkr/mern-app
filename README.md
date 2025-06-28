@@ -160,3 +160,12 @@ mern-app/
 ## License
 
 MIT 
+
+---
+
+**Built by Falak Thackar**
+
+I’m a full stack developer who builds clean, working products using React, Node.js, MongoDB, and React Native.  
+Open to remote/hybrid roles and freelance MVP builds.
+
+👉 [LinkedIn](https://linkedin.com/in/falakthackar) | [Email](mailto:falakthackar@gmail.com)
