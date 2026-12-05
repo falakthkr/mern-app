@@ -1,7 +1,10 @@
-const express = require('express');
-const { authenticateToken, requireAuth } = require('../middleware/auth');
+import express from "express";
+import { authenticateToken, requireAuth } from "../middleware/auth.js";
 
-const router = express.Router();
+// const express = require('express');
+// const { authenticateToken, requireAuth } = require('../middleware/auth');
+
+const dataRoutes = express.Router();
 
 // Dummy data for demonstration
 const dummyData = [
@@ -90,101 +93,124 @@ const dummyData = [
 // @route   GET /api/data/employees
 // @desc    Get employee data (authenticated users)
 // @access  Private
-router.get('/employees', authenticateToken, requireAuth, async (req, res) => {
-  try {
-    const { page = 1, limit = 10, search = '', department = '', status = '' } = req.query;
-    
-    let filteredData = [...dummyData];
-    
-    // Apply search filter
-    if (search) {
-      filteredData = filteredData.filter(item =>
-        item.name.toLowerCase().includes(search.toLowerCase()) ||
-        item.email.toLowerCase().includes(search.toLowerCase()) ||
-        item.position.toLowerCase().includes(search.toLowerCase())
-      );
-    }
-    
-    // Apply department filter
-    if (department) {
-      filteredData = filteredData.filter(item =>
-        item.department.toLowerCase() === department.toLowerCase()
-      );
-    }
-    
-    // Apply status filter
-    if (status) {
-      filteredData = filteredData.filter(item =>
-        item.status.toLowerCase() === status.toLowerCase()
-      );
-    }
-    
-    // Pagination
-    const startIndex = (page - 1) * limit;
-    const endIndex = page * limit;
-    const paginatedData = filteredData.slice(startIndex, endIndex);
-    
-    // Calculate pagination info
-    const totalItems = filteredData.length;
-    const totalPages = Math.ceil(totalItems / limit);
-    
-    res.json({
-      data: paginatedData,
-      pagination: {
-        currentPage: parseInt(page),
-        totalPages,
-        totalItems,
-        itemsPerPage: parseInt(limit),
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1
+dataRoutes.get(
+  "/employees",
+  authenticateToken,
+  requireAuth,
+  async (req, res) => {
+    try {
+      const {
+        page = 1,
+        limit = 10,
+        search = "",
+        department = "",
+        status = "",
+      } = req.query;
+
+      let filteredData = [...dummyData];
+
+      // Apply search filter
+      if (search) {
+        filteredData = filteredData.filter(
+          (item) =>
+            item.name.toLowerCase().includes(search.toLowerCase()) ||
+            item.email.toLowerCase().includes(search.toLowerCase()) ||
+            item.position.toLowerCase().includes(search.toLowerCase()),
+        );
       }
-    });
-  } catch (error) {
-    console.error('Get employees error:', error);
-    res.status(500).json({ message: 'Server error' });
-  }
-});
+
+      // Apply department filter
+      if (department) {
+        filteredData = filteredData.filter(
+          (item) => item.department.toLowerCase() === department.toLowerCase(),
+        );
+      }
+
+      // Apply status filter
+      if (status) {
+        filteredData = filteredData.filter(
+          (item) => item.status.toLowerCase() === status.toLowerCase(),
+        );
+      }
+
+      // Pagination
+      const startIndex = (page - 1) * limit;
+      const endIndex = page * limit;
+      const paginatedData = filteredData.slice(startIndex, endIndex);
+
+      // Calculate pagination info
+      const totalItems = filteredData.length;
+      const totalPages = Math.ceil(totalItems / limit);
+
+      res.json({
+        data: paginatedData,
+        pagination: {
+          currentPage: parseInt(page),
+          totalPages,
+          totalItems,
+          itemsPerPage: parseInt(limit),
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1,
+        },
+      });
+    } catch (error) {
+      console.error("Get employees error:", error);
+      res.status(500).json({ message: "Server error" });
+    }
+  },
+);
 
 // @route   GET /api/data/departments
 // @desc    Get unique departments
 // @access  Private
-router.get('/departments', authenticateToken, requireAuth, async (req, res) => {
-  try {
-    const departments = [...new Set(dummyData.map(item => item.department))];
-    res.json({ departments });
-  } catch (error) {
-    console.error('Get departments error:', error);
-    res.status(500).json({ message: 'Server error' });
-  }
-});
+dataRoutes.get(
+  "/departments",
+  authenticateToken,
+  requireAuth,
+  async (req, res) => {
+    try {
+      const departments = [
+        ...new Set(dummyData.map((item) => item.department)),
+      ];
+      res.json({ departments });
+    } catch (error) {
+      console.error("Get departments error:", error);
+      res.status(500).json({ message: "Server error" });
+    }
+  },
+);
 
 // @route   GET /api/data/stats
 // @desc    Get employee statistics
 // @access  Private
-router.get('/stats', authenticateToken, requireAuth, async (req, res) => {
+dataRoutes.get("/stats", authenticateToken, requireAuth, async (req, res) => {
   try {
     const totalEmployees = dummyData.length;
-    const activeEmployees = dummyData.filter(item => item.status === 'Active').length;
+    const activeEmployees = dummyData.filter(
+      (item) => item.status === "Active",
+    ).length;
     const inactiveEmployees = totalEmployees - activeEmployees;
-    
+
     const departmentStats = dummyData.reduce((acc, item) => {
       acc[item.department] = (acc[item.department] || 0) + 1;
       return acc;
     }, {});
-    
-    const avgSalary = dummyData.reduce((sum, item) => sum + item.salary, 0) / totalEmployees;
-    
+
+    const avgSalary =
+      dummyData.reduce((sum, item) => sum + item.salary, 0) / totalEmployees;
+
     res.json({
       totalEmployees,
       activeEmployees,
       inactiveEmployees,
       departmentStats,
-      averageSalary: Math.round(avgSalary)
+      averageSalary: Math.round(avgSalary),
     });
   } catch (error) {
-    console.error('Get stats error:', error);
-    res.status(500).json({ message: 'Server error' });
+    console.error("Get stats error:", error);
+    res.status(500).json({ message: "Server error" });
   }
 });
 
-module.exports = router; 
+// module.exports = router; 
+export default dataRoutes;
